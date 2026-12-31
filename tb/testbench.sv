@@ -4,6 +4,8 @@
 // Program uji mengakhiri diri dengan ECALL, dengan a0 = 0 bila lulus
 // atau a0 = nomor pemeriksaan yang gagal.
 //   vvp sim.vvp +hex=program.hex
+// Untuk uji acak: +data=<hex> mengisi data memory, +trace mencetak efek tiap
+// instruksi serta isi akhir register dan memori.
 module tb_top;
 
     logic clk, rstn, trap;
@@ -23,8 +25,15 @@ module tb_top;
     irom rom (.addr(pc), .instr(instr));
     dmem ram (.clk(clk), .addr(daddr), .wdata(dwdata), .wstrb(dwstrb), .rdata(drdata));
 
-    string hexfile;
+    string hexfile, datafile;
     int    cycles;
+    logic  trace;
+
+    // Tepat sebelum tepi clock, semua sinyal masih milik instruksi yang sedang selesai.
+    always @(posedge clk)
+        if (trace && rstn && !trap)
+            $display("T %h %h %b %0d %h %b %b %h %h", pc, instr, cpu.reg_we, cpu.rd, cpu.wd,
+                     cpu.mem_read, dwstrb, daddr, dwdata);
 
     initial begin
         if (!$value$plusargs("hex=%s", hexfile)) begin
@@ -32,6 +41,8 @@ module tb_top;
             $finish;
         end
         $readmemh(hexfile, rom.mem);
+        if ($value$plusargs("data=%s", datafile)) $readmemh(datafile, ram.mem);
+        trace = $test$plusargs("trace");
         if ($test$plusargs("wave")) begin
             $dumpfile("wave.vcd");
             $dumpvars(0, tb_top);
@@ -53,8 +64,12 @@ module tb_top;
         else
             $display("PASS (%0d siklus)", cycles);
 
-        if ($test$plusargs("dump"))
-            for (int i = 0; i < 32; i++) $display("REG %0d %h", i, cpu.regs[i]);
+        if (trace) begin
+            repeat (3) @(negedge clk);         // setelah trap, state tidak boleh berubah lagi
+            $display("END %b %h", trap, pc);
+            for (int i = 0; i < 32; i++)   $display("REG %0d %h", i, cpu.regs[i]);
+            for (int i = 0; i < 1024; i++) $display("MEM %0d %h", i, ram.mem[i]);
+        end
         $finish;
     end
 
