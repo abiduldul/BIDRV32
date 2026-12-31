@@ -1,0 +1,7 @@
+set_property -dict {PACKAGE_PIN N18 IOSTANDARD LVCMOS33} [get_ports PL_CLK_50M]
+set_property -dict {PACKAGE_PIN P16 IOSTANDARD LVCMOS33} [get_ports PL_KEY1]
+set_property -dict {PACKAGE_PIN P15 IOSTANDARD LVCMOS33} [get_ports PL_LED1]
+set_property -dict {PACKAGE_PIN U12 IOSTANDARD LVCMOS33} [get_ports PL_LED2]
+create_clock -name clk50 -period 20.000 [get_ports PL_CLK_50M]
+set_false_path -from [get_ports PL_KEY1]
+set_false_path -to [get_ports {PL_LED1 PL_LED2}]
