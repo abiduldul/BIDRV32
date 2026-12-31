@@ -1,22 +1,20 @@
 `timescale 1ns/1ps
 
-module irom (
+// Instruction memory: isi dimuat dari berkas hex (satu word per baris).
+module irom #(
+    parameter int WORDS     = 1024,            // 4 KB program
+    parameter     INIT_FILE = ""
+) (
     input  logic [31:0] addr,
     output logic [31:0] instr
 );
 
-    logic [31:0] mem [0:255];   // 256 words = 1KB of program space
+    logic [31:0] mem [0:WORDS-1];
 
-    // Hardcoded program for now
     initial begin
-        // We'll fill this in below
-        mem[0] = 32'h00A00293;  // addi x5, x0, 10
-        mem[1] = 32'h01400313;  // addi x6, x0, 20
-        mem[2] = 32'h006283B3;  // add  x7, x5, x6
-        mem[3] = 32'h00702023;  // sw   x7, 0(x0)
-        mem[4] = 32'h00002403;  // lw   x8, 0(x0)
+        if (INIT_FILE != "") $readmemh(INIT_FILE, mem);
     end
 
-    assign instr = mem[addr[11:2]];   // same byte→word trick as DMEM!
+    assign instr = mem[addr[$clog2(WORDS)+1:2]];   // alamat byte -> indeks word
 
 endmodule

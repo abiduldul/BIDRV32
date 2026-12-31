@@ -1,0 +1,35 @@
+# Hasil simulasi (dibuat ulang dengan make)
+build/
+obj_dir/
+*.vvp
+*.vcd
+*.fst
+*.elf
+*.o
+
+# Python
+__pycache__/
+*.pyc
+
+# Metadata IDE dan editor
+.metadata/
+.vscode/
+.idea/
+*.swp
+
+# Vivado
+.Xil/
+*.jou
+*.log
+*.str
+*.dcp
+*.bit
+*.runs/
+*.cache/
+*.hw/
+*.sim/
+*.ip_user_files/
+*.gen/
+
+# Berkas sistem
+.DS_Store
